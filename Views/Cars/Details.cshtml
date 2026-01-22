@@ -1,0 +1,38 @@
+﻿@model Car
+@{
+    ViewData["Title"] = "Car Details";
+}
+
+<h1 class="text-3xl font-bold mb-6 text-center">Car Details</h1>
+<div class="bg-white shadow-md rounded-lg overflow-hidden max-w-2xl mx-auto">
+    <div class="bg-gray-100 px-6 py-4 border-b">
+        <h4 class="text-xl font-semibold">Car</h4>
+        <div class="px-6 py-4 space-y-3">
+            <div class="flex justify-between">
+                <span class="font-semibold text-gray-700">Make</span>
+                <span class="text-gray-900">@Model.Make</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-semibold text-gray-700">Model</span>
+                <span class="text-gray-900">@Model.Model</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-semibold text-gray-700">Year</span>
+                <span class="text-gray-900">@Model.Year</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-semibold text-gray-700">@Html.DisplayNameFor(model => model.CarDetails.EngineType)</span>
+                <span class="text-gray-900">@Html.DisplayFor(model => model.CarDetails.EngineType)</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-semibold text-gray-700">@Html.DisplayNameFor(model => model.CarDetails.Horsepower)</span>
+                <span class="text-gray-900">@Html.DisplayFor(model => model.CarDetails.Horsepower)</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-semibold text-gray-700">@Html.DisplayNameFor(model => model.CarDetails.Color)</span>
+                <span class="text-gray-900">@Html.DisplayFor(model => model.CarDetails.Color)</span>
+            </div>
+         </div>
+    </div>
+
+    </div>

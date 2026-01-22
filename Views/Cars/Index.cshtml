@@ -1,0 +1,132 @@
+﻿@model IEnumerable<Car>
+<h1>Welcome to my Cars Collection</h1>
+<table class="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
+    <thead class="bg-gray-100">
+        <tr>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider border-b">
+                Make
+            </th>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider border-b">
+                Model
+            </th>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider border-b">
+                Year
+            </th>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider border-b">
+                Actions
+            </th>
+        </tr>
+     </thead>
+    <tbody class="divide-y divide-gray-200">
+       @foreach(var item in Model)
+       {
+        <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border-b">
+                @item.Make
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border-b">
+                @item.Model
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border-b">
+                @item.Year
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium border-b">
+                    <a asp-action="AddEdit" asp-route-id="@item.CarId" asp-route-slug="@item.Slug" class="text-indigo-600 hover:text-indigo-900 mr-4">Edit</a>
+                    <a asp-action="Details" asp-route-id="@item.CarId" asp-route-slug="@item.Slug" class="text-green-600 hover:text-green-900 mr-4">Details</a>
+                <a asp-action="Delete" asp-route-id="@item.CarId" asp-route-slug="@item.Slug" class="text-red-600 hover:text-red-900">Delete</a>
+            </td>
+        </tr>
+        }
+
+     </tbody>
+
+</table>
+
+
+<!-- CarGuru Chat Panel -->
+<div class="w-96 bg-white border border-gray-200 rounded-lg shadow-sm flex flex-col h-[500px]">
+    <div class="bg-indigo-600 text-white px-4 py-3 rounded-t-lg">
+        <h2 class="font-semibold">🚗 CarGuru Assistant</h2>
+        <p class="text-xs text-indigo-200">Ask me anything about the inventory!</p>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <div class="bg-gray-100 rounded-lg p-3 text-sm">
+            <strong>CarGuru:</strong> Hi! I can help you find information about the cars in your inventory. Try asking things like:
+            <ul class="mt-2 text-gray-600 text-xs list-disc list-inside">
+                <li>"How many cars do we have?"</li>
+                <li>"What's the newest car?"</li>
+                <li>"Do we have any Toyotas?"</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="border-t p-3">
+        <form id="chatForm" class="flex gap-2">
+            <input type="text"
+                   id="questionInput"
+                   placeholder="Ask about the cars..."
+                   class="flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit"
+                    id="sendBtn"
+                    class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700 disabled:opacity-50">
+                Send
+            </button>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        const chatForm = document.getElementById('chatForm');
+        const questionInput = document.getElementById('questionInput');
+        const chatMessages = document.getElementById('chatMessages');
+        const sendBtn = document.getElementById('sendBtn');
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            // Add user message
+            addMessage('You', question, 'bg-indigo-100');
+            questionInput.value = '';
+            sendBtn.disabled = true;
+            sendBtn.textContent = '...';
+
+            try {
+                const response = await fetch('@Url.Action("AskCarGuru", "Cars")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    addMessage('CarGuru', data.answer, 'bg-gray-100');
+                } else {
+                    addMessage('CarGuru', 'Sorry, something went wrong.', 'bg-red-100');
+                }
+            } catch (error) {
+                addMessage('CarGuru', 'Error connecting to CarGuru.', 'bg-red-100');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send';
+            }
+        });
+
+        function addMessage(sender, text, bgClass) {
+            const div = document.createElement('div');
+            div.className = `${bgClass} rounded-lg p-3 text-sm`;
+            div.innerHTML = `<strong>${sender}:</strong> ${text.replace(/\n/g, '<br>')}`;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
+}
+

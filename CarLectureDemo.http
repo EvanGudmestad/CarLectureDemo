@@ -1,0 +1,5 @@
+﻿@CarLectureDemo_HostAddress = https://localhost:7270
+
+GET {{CarLectureDemo_HostAddress}}/api/cars
+
+###
