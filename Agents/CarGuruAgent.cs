@@ -38,6 +38,7 @@ namespace CarLectureDemo.Agents
         };
 
             // Step 3: Send to AI and return the response
+            
             var response = await _chatClient.GetResponseAsync(messages);
             return response.Text;
         }
